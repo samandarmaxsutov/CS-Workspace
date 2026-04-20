@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" font-family="system-ui,sans-serif">
+  <rect width="780" height="300" fill="#0f172a"/>
+  <text x="390" y="28" text-anchor="middle" fill="#f1f5f9" font-size="18" font-weight="700">MITRE ATT&amp;CK — mapping rules to techniques</text>
+  <g font-size="11">
+    <!-- columns = tactics -->
+    <rect x="20" y="55"  width="110" height="25" fill="#1e293b" stroke="#334155"/>
+    <rect x="135" y="55" width="110" height="25" fill="#1e293b" stroke="#334155"/>
+    <rect x="250" y="55" width="110" height="25" fill="#1e293b" stroke="#334155"/>
+    <rect x="365" y="55" width="110" height="25" fill="#1e293b" stroke="#334155"/>
+    <rect x="480" y="55" width="110" height="25" fill="#1e293b" stroke="#334155"/>
+    <rect x="595" y="55" width="165" height="25" fill="#1e293b" stroke="#334155"/>
+    <text x="75" y="72"  text-anchor="middle" fill="#93c5fd">Initial Access</text>
+    <text x="190" y="72" text-anchor="middle" fill="#93c5fd">Execution</text>
+    <text x="305" y="72" text-anchor="middle" fill="#93c5fd">Persistence</text>
+    <text x="420" y="72" text-anchor="middle" fill="#93c5fd">Priv Esc</text>
+    <text x="535" y="72" text-anchor="middle" fill="#93c5fd">Credential Access</text>
+    <text x="677" y="72" text-anchor="middle" fill="#93c5fd">Lateral / Exfil</text>
+
+    <!-- techniques -->
+    <g font-family="monospace" fill="#e2e8f0">
+      <rect x="20" y="85" width="110" height="40" fill="#334155"/>
+      <text x="75" y="102" text-anchor="middle">T1078</text>
+      <text x="75" y="118" text-anchor="middle" font-size="9">Valid Accounts</text>
+
+      <rect x="20" y="130" width="110" height="40" fill="#7c2d12"/>
+      <text x="75" y="147" text-anchor="middle">T1190</text>
+      <text x="75" y="163" text-anchor="middle" font-size="9" fill="#fed7aa">Public Exploit</text>
+
+      <rect x="135" y="85" width="110" height="40" fill="#334155"/>
+      <text x="190" y="102" text-anchor="middle">T1059.004</text>
+      <text x="190" y="118" text-anchor="middle" font-size="9">Unix Shell</text>
+
+      <rect x="250" y="85" width="110" height="40" fill="#334155"/>
+      <text x="305" y="102" text-anchor="middle">T1053.003</text>
+      <text x="305" y="118" text-anchor="middle" font-size="9">cron</text>
+
+      <rect x="365" y="85" width="110" height="40" fill="#334155"/>
+      <text x="420" y="102" text-anchor="middle">T1548.001</text>
+      <text x="420" y="118" text-anchor="middle" font-size="9">setuid/setgid</text>
+
+      <rect x="480" y="85" width="110" height="40" fill="#7f1d1d"/>
+      <text x="535" y="102" text-anchor="middle">T1110</text>
+      <text x="535" y="118" text-anchor="middle" font-size="9" fill="#fecaca">Brute Force</text>
+
+      <rect x="595" y="85" width="165" height="40" fill="#334155"/>
+      <text x="677" y="102" text-anchor="middle">T1021.004</text>
+      <text x="677" y="118" text-anchor="middle" font-size="9">SSH</text>
+    </g>
+  </g>
+
+  <!-- rule mapping -->
+  <rect x="20" y="195" width="740" height="85" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="35" y="220" fill="#f1f5f9" font-size="13" font-weight="700">Rule → Technique mapping (Wazuh)</text>
+  <g font-family="monospace" font-size="11" fill="#cbd5e1">
+    <text x="35" y="242">rule id="5760" (sshd failed login, level 5)   → T1110 Brute Force</text>
+    <text x="35" y="260">rule id="554"  (FIM added file, group syscheck) → T1136 Create Account / T1543 Boot or Logon</text>
+    <text x="35" y="278">rule id="92223" (process masquerading)        → T1036 Masquerading</text>
+  </g>
+</svg>

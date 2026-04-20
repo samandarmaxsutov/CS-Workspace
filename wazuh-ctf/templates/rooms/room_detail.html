@@ -1,0 +1,236 @@
+{% extends "base.html" %}
+{% load md %}
+{% block title %}{{ room.title }} — CS Workspace{% endblock %}
+
+{% block content %}
+<div class="room-layout">
+
+  <!-- ── Chap panel: vazifalar ro'yxati ─────────────────────────────────── -->
+  <aside class="task-sidebar">
+    <div class="sidebar-header">
+      <a href="{% url 'room_list' %}" class="back-link">← Xonalar</a>
+      <h2>{{ room.title }}</h2>
+      <div class="room-diff diff-{{ room.difficulty }}">{{ room.difficulty }}</div>
+      <div class="sidebar-progress">
+        <div class="sidebar-progress-bar">
+          <div id="score-progress-fill" class="sidebar-progress-fill" style="width: {% if total_points %}{% widthratio earned_points total_points 100 %}{% else %}0{% endif %}%"></div>
+        </div>
+        <span id="score-progress-label" class="sidebar-progress-label">{{ earned_points }} / {{ total_points }} ball</span>
+      </div>
+      <div id="score-badge" class="score-badge">{{ earned_points }} / {{ total_points }} ball</div>
+    </div>
+
+    <nav class="task-nav">
+      {% for task in tasks %}
+      {% with task_questions=task.questions.all %}
+      <button class="task-nav-item {% for q in task_questions %}{% if q.id in completed_ids %}done-q {% endif %}{% endfor %}"
+              onclick="scrollToTask({{ task.id }})"
+              id="nav-task-{{ task.id }}">
+        <span class="task-num">{{ forloop.counter }}</span>
+        <span class="task-nav-title">{{ task.title }}</span>
+      </button>
+      {% endwith %}
+      {% endfor %}
+    </nav>
+  </aside>
+
+  <!-- ── Asosiy kontent ──────────────────────────────────────────────────── -->
+  <div class="room-main">
+
+    <!-- Lab paneli — faqat lab bo'lgan xonalar uchun -->
+    {% if room.has_lab %}
+    <div class="session-panel" id="session-panel">
+      {% if active_session %}
+        <div id="session-status-area">
+          {% include "lab_sessions/status_fragment.html" with session=active_session %}
+        </div>
+      {% else %}
+        <div class="session-idle">
+          <div class="session-idle-icon">🖥</div>
+          <div>
+            <strong>Faol lab yo'q</strong>
+            <p>Bu xonani bajarish uchun o'z izolyatsiyalangan lab muhitingizni ishga tushiring.</p>
+          </div>
+          <form method="post" action="{% url 'start_session' room.slug %}">
+            {% csrf_token %}
+            <button class="btn btn-primary">Labni ishga tushirish</button>
+          </form>
+        </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Vazifalar -->
+    {% for task in tasks %}
+    {% with task_questions=task.questions.all %}
+    <section class="task-section" id="task-{{ task.id }}"
+             data-task-id="{{ task.id }}">
+
+      <!-- Bosiladigan sarlavha -->
+      <button class="task-header" onclick="toggleTask({{ task.id }})">
+        <span class="task-check-circle" id="check-{{ task.id }}">{{ forloop.counter }}</span>
+        <span class="task-header-text">
+          <span class="task-number">Vazifa {{ forloop.counter }}</span>
+          <h2>{{ task.title }}</h2>
+        </span>
+        <span class="task-header-meta">
+          <span class="task-pts">
+            {% for q in task_questions %}{{ q.points }}{% if not forloop.last %}+{% endif %}{% endfor %} ball
+          </span>
+          <span class="task-chevron">▼</span>
+        </span>
+      </button>
+
+      <!-- Yig'iladigan tana -->
+      <div class="task-body-wrapper" id="body-{{ task.id }}">
+
+        <!-- Markdown kontent -->
+        <div class="task-body">
+          {{ task.description|markdown }}
+        </div>
+
+        <!-- Savollar -->
+        {% if task_questions %}
+        <div class="questions">
+          <div class="questions-header">Savollar</div>
+          {% for question in task_questions %}
+          <div class="question-card {% if question.id in completed_ids %}question-done{% endif %}"
+               id="question-{{ question.id }}">
+            <div class="q-number">Savol {{ forloop.counter }}</div>
+            <p class="question-text">{{ question.text }}</p>
+
+            {% if question.id in completed_ids %}
+              <div class="answer-result correct">
+                <span>✓</span> To'g'ri! +{{ question.points }} ball
+              </div>
+            {% else %}
+              <form hx-post="{% url 'submit_answer' question.id %}"
+                    hx-target="#answer-area-{{ question.id }}"
+                    hx-swap="innerHTML"
+                    hx-on:htmx:after-request="checkTaskComplete({{ task.id }})"
+                    class="answer-form">
+                {% csrf_token %}
+                <input type="text" name="answer" class="answer-input"
+                       placeholder="Javobingizni kiriting…" autocomplete="off"/>
+                <button type="submit" class="btn btn-primary btn-sm">Yuborish</button>
+                {% if question.hint %}
+                <button type="button" class="hint-toggle"
+                        onclick="document.getElementById('hint-{{ question.id }}').classList.toggle('hidden')">
+                  💡 Maslahat
+                </button>
+                {% endif %}
+              </form>
+              <div id="hint-{{ question.id }}" class="hint hidden">
+                {{ question.hint }}
+              </div>
+              <div id="answer-area-{{ question.id }}"></div>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+      </div><!-- /task-body-wrapper -->
+    </section>
+
+    {% endwith %}
+    {% endfor %}
+
+  </div><!-- /room-main -->
+</div><!-- /room-layout -->
+
+<script>
+// ── Task collapse/expand ───────────────────────────────────────────────────
+function toggleTask(id) {
+  const section = document.getElementById('task-' + id);
+  const wrapper = document.getElementById('body-' + id);
+  const isOpen  = section.classList.contains('task-open');
+
+  if (isOpen) {
+    // Close: animate to 0
+    wrapper.style.height = wrapper.scrollHeight + 'px';
+    requestAnimationFrame(() => {
+      wrapper.style.transition = 'height 0.3s ease';
+      wrapper.style.height = '0';
+    });
+    section.classList.remove('task-open');
+  } else {
+    // Open: animate to full height
+    wrapper.style.height = '0';
+    wrapper.style.transition = 'height 0.3s ease';
+    requestAnimationFrame(() => {
+      wrapper.style.height = wrapper.scrollHeight + 'px';
+      wrapper.addEventListener('transitionend', function onEnd() {
+        wrapper.style.height = 'auto';
+        wrapper.removeEventListener('transitionend', onEnd);
+      });
+    });
+    section.classList.add('task-open');
+
+    // Update sidebar active
+    document.querySelectorAll('.task-nav-item').forEach(el => el.classList.remove('active'));
+    const navBtn = document.getElementById('nav-task-' + id);
+    if (navBtn) navBtn.classList.add('active');
+  }
+}
+
+function scrollToTask(id) {
+  const el = document.getElementById('task-' + id);
+  if (!el) return;
+  // Open if closed
+  if (!el.classList.contains('task-open')) toggleTask(id);
+  setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+}
+
+// ── Mark task done when all questions answered ────────────────────────────
+function checkTaskComplete(taskId) {
+  const section = document.getElementById('task-' + taskId);
+  if (!section) return;
+  const total  = section.querySelectorAll('.question-card').length;
+  const done   = section.querySelectorAll('.question-card.question-done').length +
+                 section.querySelectorAll('.answer-result.correct').length;
+  if (done >= total && total > 0) {
+    section.classList.add('task-done');
+    const circle = document.getElementById('check-' + taskId);
+    if (circle) circle.textContent = '✓';
+    const navBtn = document.getElementById('nav-task-' + taskId);
+    if (navBtn) navBtn.classList.add('done');
+  }
+}
+
+// ── Init on load ──────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const completedIds = new Set([{% for id in completed_ids %}{{ id }},{% endfor %}]);
+
+  // Mark already-done tasks and find first incomplete
+  let firstIncomplete = null;
+  document.querySelectorAll('.task-section').forEach(section => {
+    const taskId  = section.dataset.taskId;
+    const cards   = section.querySelectorAll('.question-card');
+    const doneCards = section.querySelectorAll('.question-card.question-done');
+
+    if (cards.length > 0 && doneCards.length >= cards.length) {
+      section.classList.add('task-done');
+      const circle = document.getElementById('check-' + taskId);
+      if (circle) circle.textContent = '✓';
+      const navBtn = document.getElementById('nav-task-' + taskId);
+      if (navBtn) navBtn.classList.add('done');
+    } else if (!firstIncomplete) {
+      firstIncomplete = taskId;
+    }
+  });
+
+  // Auto-open first incomplete task (or first task if all done)
+  const openId = firstIncomplete || document.querySelector('.task-section')?.dataset.taskId;
+  if (openId) {
+    const wrapper = document.getElementById('body-' + openId);
+    if (wrapper) {
+      wrapper.style.height = 'auto';
+      document.getElementById('task-' + openId)?.classList.add('task-open');
+      const navBtn = document.getElementById('nav-task-' + openId);
+      if (navBtn) navBtn.classList.add('active');
+    }
+  }
+});
+</script>
+{% endblock %}

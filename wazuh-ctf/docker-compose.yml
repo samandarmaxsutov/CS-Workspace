@@ -1,0 +1,27 @@
+version: "3.9"
+
+services:
+  web:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=false
+      - SECRET_KEY=${SECRET_KEY:-change-me-in-production}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-*}
+      - WAZUH_CERTS_HOST_PATH=${WAZUH_CERTS_HOST_PATH}
+      - WAZUH_CONFIGS_HOST_PATH=${WAZUH_CONFIGS_HOST_PATH}
+      - WAZUH_UBUNTU_AGENT_IMAGE=wazuh-lab-ubuntu-agent
+      - WAZUH_ADMIN_PASSWORD=${WAZUH_ADMIN_PASSWORD:-SecretPassword1!}
+      - WAZUH_API_PASSWORD=${WAZUH_API_PASSWORD:-MyS3cr37P450r.*-}
+      - LAB_SESSION_DURATION_HOURS=2
+      - LAB_MAX_CONCURRENT_SESSIONS=10
+    volumes:
+      - ./db.sqlite3:/app/db.sqlite3
+      # Mount Docker socket so the platform can manage lab containers
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py seed_wazuh_room &&
+             python manage.py runserver 0.0.0.0:8000"

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Xonalar — CS Workspace{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>O'quv Xonalari</h1>
+  <p>Har bir xona sizga amaliy mashqlar bilan to'liq izolyatsiyalangan lab muhitini taqdim etadi.</p>
+</div>
+
+<div class="room-grid">
+  {% for item in room_data %}
+  <div class="room-card {% if item.completed %}room-completed{% endif %}">
+    <div class="room-card-top">
+      <div class="room-diff diff-{{ item.room.difficulty }}">{{ item.room.difficulty }}</div>
+      {% if item.room.has_lab %}
+        <span class="room-tag room-tag-lab">🖥 Lab</span>
+      {% else %}
+        <span class="room-tag room-tag-theory">📚 Nazariy</span>
+      {% endif %}
+      {% if item.completed %}<div class="room-badge">✓ Bajarildi</div>{% endif %}
+    </div>
+    <h2>{{ item.room.title }}</h2>
+    <p>{{ item.room.description|truncatechars:120 }}</p>
+
+    <div class="room-progress">
+      <div class="progress-bar">
+        <div class="progress-fill" style="width: {{ item.percent }}%"></div>
+      </div>
+      <span class="progress-label">{{ item.earned_points }} / {{ item.total_points }} ball</span>
+    </div>
+
+    <a href="{% url 'room_detail' item.room.slug %}" class="btn btn-primary btn-sm">
+      {% if item.earned_points > 0 %}Davom etish{% else %}Boshlash{% endif %}
+    </a>
+  </div>
+  {% empty %}
+  <p class="empty-state">Hozircha xonalar mavjud emas.</p>
+  {% endfor %}
+</div>
+{% endblock %}

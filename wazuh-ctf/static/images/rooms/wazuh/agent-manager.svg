@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 380" font-family="system-ui,sans-serif">
+  <defs>
+    <marker id="am-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10z" fill="#94a3b8"/>
+    </marker>
+    <linearGradient id="am-g1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#064e3b"/><stop offset="1" stop-color="#065f46"/>
+    </linearGradient>
+  </defs>
+  <rect width="820" height="380" fill="#0f172a"/>
+  <text x="410" y="28" text-anchor="middle" fill="#f1f5f9" font-size="18" font-weight="700">Agent ↔ Manager topology</text>
+
+  <!-- Agents column -->
+  <g>
+    <rect x="30" y="70" width="220" height="60" rx="8" fill="url(#am-g1)" stroke="#34d399"/>
+    <circle cx="60" cy="100" r="14" fill="#0f172a" stroke="#34d399"/>
+    <text x="60" y="104" text-anchor="middle" fill="#34d399" font-size="14" font-weight="700">L</text>
+    <text x="90" y="95" fill="#fff" font-size="13" font-weight="600">Linux agent</text>
+    <text x="90" y="115" fill="#d1fae5" font-size="11">Ubuntu / RHEL</text>
+
+    <rect x="30" y="145" width="220" height="60" rx="8" fill="url(#am-g1)" stroke="#34d399"/>
+    <circle cx="60" cy="175" r="14" fill="#0f172a" stroke="#34d399"/>
+    <text x="60" y="179" text-anchor="middle" fill="#34d399" font-size="14" font-weight="700">W</text>
+    <text x="90" y="170" fill="#fff" font-size="13" font-weight="600">Windows agent</text>
+    <text x="90" y="190" fill="#d1fae5" font-size="11">Event Log • sysmon</text>
+
+    <rect x="30" y="220" width="220" height="60" rx="8" fill="url(#am-g1)" stroke="#34d399"/>
+    <circle cx="60" cy="250" r="14" fill="#0f172a" stroke="#34d399"/>
+    <text x="60" y="254" text-anchor="middle" fill="#34d399" font-size="14" font-weight="700">M</text>
+    <text x="90" y="245" fill="#fff" font-size="13" font-weight="600">macOS agent</text>
+    <text x="90" y="265" fill="#d1fae5" font-size="11">unified.log</text>
+
+    <rect x="30" y="295" width="220" height="60" rx="8" fill="url(#am-g1)" stroke="#34d399"/>
+    <circle cx="60" cy="325" r="14" fill="#0f172a" stroke="#34d399"/>
+    <text x="60" y="329" text-anchor="middle" fill="#34d399" font-size="14" font-weight="700">C</text>
+    <text x="90" y="320" fill="#fff" font-size="13" font-weight="600">Container / k8s</text>
+    <text x="90" y="340" fill="#d1fae5" font-size="11">agent-less (API)</text>
+  </g>
+
+  <!-- Protocol label -->
+  <text x="375" y="195" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">OSSEC secure</text>
+  <text x="375" y="212" text-anchor="middle" fill="#94a3b8" font-size="11">TCP 1514 / UDP 1514</text>
+  <text x="375" y="228" text-anchor="middle" fill="#94a3b8" font-size="11">AES + pre-shared key</text>
+
+  <!-- Arrows -->
+  <path d="M250 100 L498 170" stroke="#94a3b8" stroke-width="2" marker-end="url(#am-ar)"/>
+  <path d="M250 175 L498 175" stroke="#94a3b8" stroke-width="2" marker-end="url(#am-ar)"/>
+  <path d="M250 250 L498 185" stroke="#94a3b8" stroke-width="2" marker-end="url(#am-ar)"/>
+  <path d="M250 325 L498 195" stroke="#94a3b8" stroke-width="2" marker-end="url(#am-ar)"/>
+
+  <!-- Manager -->
+  <rect x="500" y="120" width="290" height="130" rx="10" fill="#7c2d12" stroke="#fb923c"/>
+  <text x="645" y="150" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">Wazuh Manager</text>
+  <line x1="520" y1="165" x2="770" y2="165" stroke="#fb923c" stroke-opacity="0.4"/>
+  <text x="520" y="185" fill="#fed7aa" font-size="11" font-family="monospace">remoted      ← 1514 ingress</text>
+  <text x="520" y="203" fill="#fed7aa" font-size="11" font-family="monospace">analysisd    ← decoder + rules</text>
+  <text x="520" y="221" fill="#fed7aa" font-size="11" font-family="monospace">authd        ← 1515 enrollment</text>
+  <text x="520" y="239" fill="#fed7aa" font-size="11" font-family="monospace">api (Flask)  ← 55000 REST + JWT</text>
+
+  <!-- Enrollment -->
+  <rect x="500" y="270" width="290" height="80" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="645" y="295" text-anchor="middle" fill="#e2e8f0" font-size="13" font-weight="600">Enrolment flow</text>
+  <text x="520" y="316" fill="#cbd5e1" font-size="11" font-family="monospace">1. agent-auth -m manager -p 1515</text>
+  <text x="520" y="333" fill="#cbd5e1" font-size="11" font-family="monospace">2. receive client.keys (PSK)</text>
+</svg>

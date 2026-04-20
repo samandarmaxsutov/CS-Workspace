@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 360" font-family="system-ui,sans-serif">
+  <rect width="780" height="360" fill="#0f172a"/>
+  <text x="390" y="28" text-anchor="middle" fill="#f1f5f9" font-size="18" font-weight="700">A03 — SQL Injection: string concat vs parameterised</text>
+
+  <!-- Vulnerable -->
+  <rect x="20" y="55" width="360" height="140" rx="10" fill="#450a0a" stroke="#f87171"/>
+  <text x="200" y="80" text-anchor="middle" fill="#fecaca" font-size="14" font-weight="700">✗ String concatenation</text>
+  <g font-family="monospace" font-size="11" fill="#ffeaea">
+    <text x="30" y="105">q = "SELECT * FROM users WHERE name='" + u + "'"</text>
+    <text x="30" y="130">u = "' OR 1=1 --"</text>
+    <text x="30" y="155" fill="#fca5a5">→ SELECT * FROM users WHERE name='' OR 1=1 --'</text>
+    <text x="30" y="178" fill="#ffd4d4">Result: full user table dumped</text>
+  </g>
+
+  <!-- Safe -->
+  <rect x="400" y="55" width="360" height="140" rx="10" fill="#064e3b" stroke="#34d399"/>
+  <text x="580" y="80" text-anchor="middle" fill="#d1fae5" font-size="14" font-weight="700">✓ Parameterised / prepared</text>
+  <g font-family="monospace" font-size="11" fill="#d1fae5">
+    <text x="410" y="105">cursor.execute(</text>
+    <text x="410" y="125">  "SELECT * FROM users WHERE name=%s",</text>
+    <text x="410" y="145">  (u,)  # driver escapes / binds</text>
+    <text x="410" y="165">)</text>
+    <text x="410" y="188" fill="#bbf7d0">DB treats u as literal value, not SQL</text>
+  </g>
+
+  <!-- Payload taxonomy -->
+  <rect x="20" y="220" width="740" height="120" rx="10" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="245" fill="#f1f5f9" font-size="13" font-weight="700">SQLi sub-types</text>
+  <g font-family="monospace" font-size="11" fill="#cbd5e1">
+    <text x="40" y="270"><tspan fill="#fde68a" font-weight="700">In-band</tspan>   — UNION SELECT user,pass FROM accounts--</text>
+    <text x="40" y="290"><tspan fill="#fde68a" font-weight="700">Error</tspan>    — CONVERT(int, @@version) → leaks in error</text>
+    <text x="40" y="310"><tspan fill="#fde68a" font-weight="700">Blind</tspan>    — AND SUBSTRING(pw,1,1)='a' + timing</text>
+    <text x="40" y="330"><tspan fill="#fde68a" font-weight="700">Time</tspan>     — '; SELECT SLEEP(5)--   ← observe RTT</text>
+  </g>
+</svg>

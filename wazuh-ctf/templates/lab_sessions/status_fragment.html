@@ -1,0 +1,123 @@
+{% load tz %}
+{% if session.status == "starting" %}
+<div class="session-card session-starting"
+     hx-get="{% url 'session_status' session.session_id %}"
+     hx-trigger="every 4s"
+     hx-swap="outerHTML">
+  <div class="session-spinner"></div>
+  <div class="session-info">
+    <strong>Lab ishga tushmoqda…</strong>
+    <div class="startup-steps">
+      {% with msg=session.status_message %}
+      <div class="step {% if msg == 'Tarmoq yaratilmoqda…' %}active{% elif msg %}done{% endif %}">
+        <span class="step-dot"></span> Tarmoq va konteynerlar
+      </div>
+      <div class="step {% if msg == 'Indeksator konteyner ishga tushirilmoqda…' or msg == 'Indeksator tayyor bo\'lishini kutmoqda (1–2 daqiqa)…' %}active{% elif msg == 'Xavfsizlik indeksi sozlanmoqda…' or msg == 'Manager va Dashboard konteynerlar ishga tushirilmoqda…' or msg == 'Dashboard yuklanmoqda…' or msg == 'Dashboard ishga tushdi, Wazuh API kutilmoqda…' %}done{% endif %}">
+        <span class="step-dot"></span> Indeksator (OpenSearch)
+      </div>
+      <div class="step {% if msg == 'Xavfsizlik indeksi sozlanmoqda…' %}active{% elif msg == 'Manager va Dashboard konteynerlar ishga tushirilmoqda…' or msg == 'Dashboard yuklanmoqda…' or msg == 'Dashboard ishga tushdi, Wazuh API kutilmoqda…' %}done{% endif %}">
+        <span class="step-dot"></span> Xavfsizlik sozlamasi
+      </div>
+      <div class="step {% if msg == 'Manager va Dashboard konteynerlar ishga tushirilmoqda…' or msg == 'Dashboard yuklanmoqda…' %}active{% elif msg == 'Dashboard ishga tushdi, Wazuh API kutilmoqda…' %}done{% endif %}">
+        <span class="step-dot"></span> Manager &amp; Dashboard
+      </div>
+      <div class="step {% if msg == 'Dashboard ishga tushdi, Wazuh API kutilmoqda…' %}active{% endif %}">
+        <span class="step-dot"></span> Wazuh API
+      </div>
+      {% endwith %}
+    </div>
+    {% if session.status_message %}
+    <p class="startup-msg">{{ session.status_message }}</p>
+    {% else %}
+    <p class="startup-msg">Iltimos, kuting — odatda 3–5 daqiqa davom etadi.</p>
+    {% endif %}
+  </div>
+</div>
+
+{% elif session.status == "running" %}
+<div class="session-card session-running">
+  <div class="session-header-row">
+    <span class="status-dot running"></span>
+    <strong>Lab ishlayapti</strong>
+    <span class="session-timer" id="session-timer"
+          data-expires="{{ session.expires_at|date:'U' }}">
+      {{ session.time_remaining_seconds|floatformat:0 }}s
+    </span>
+    <form method="post" action="{% url 'extend_session' session.session_id %}"
+          style="display:inline"
+          hx-post="{% url 'extend_session' session.session_id %}"
+          hx-swap="none">
+      {% csrf_token %}
+      <button class="btn btn-ghost btn-xs">+2 soat</button>
+    </form>
+    <form method="post" action="{% url 'stop_session' session.session_id %}" style="display:inline">
+      {% csrf_token %}
+      <button class="btn btn-danger btn-xs">To'xtatish</button>
+    </form>
+  </div>
+
+  <div class="session-connect">
+    <div class="connect-item">
+      <span class="connect-label">Dashboard</span>
+      <a href="https://{{ request.get_host|cut:':8000'|cut:':80' }}:{{ session.dashboard_port }}/app/wz-home"
+         target="_blank" rel="noopener"
+         class="btn btn-accent btn-sm">
+        Wazuhni ochish ↗
+      </a>
+      <span class="cred-chip">admin / {{ wazuh_admin_password }}</span>
+    </div>
+    <div class="connect-item">
+      <span class="connect-label">Agent SSH</span>
+      <code class="code-chip">ssh root@{{ request.META.SERVER_NAME }} -p {{ session.ssh_port }}</code>
+      <span class="cred-chip">root / WazuhLab!</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const el = document.getElementById("session-timer");
+  if (!el) return;
+  const expires = parseInt(el.dataset.expires) * 1000;
+  function tick() {
+    const rem = Math.max(0, Math.floor((expires - Date.now()) / 1000));
+    const h = Math.floor(rem / 3600);
+    const m = Math.floor((rem % 3600) / 60);
+    const s = rem % 60;
+    el.textContent = h > 0
+      ? `${h} soat ${m} daqiqa`
+      : `${m}m ${String(s).padStart(2,'0')}s`;
+    if (rem > 0) setTimeout(tick, 1000);
+  }
+  tick();
+})();
+</script>
+
+{% elif session.status == "error" %}
+<div class="session-card session-error">
+  <span class="status-dot error"></span>
+  <div>
+    <strong>Lab ishga tushmadi</strong>
+    {% if session.error_message %}
+    <p class="error-msg">{{ session.error_message }}</p>
+    {% endif %}
+    <form method="post" action="{% url 'stop_session' session.session_id %}">
+      {% csrf_token %}
+      <button class="btn btn-ghost btn-sm">Yopish va qayta urinish</button>
+    </form>
+  </div>
+</div>
+
+{% else %}
+<div class="session-idle">
+  <div class="session-idle-icon">🖥</div>
+  <div>
+    <strong>Faol lab yo'q</strong>
+    <p>Bu xonani bajarish uchun o'z izolyatsiyalangan lab muhitingizni ishga tushiring.</p>
+  </div>
+  <form method="post" action="{% url 'start_session' session.room.slug %}">
+    {% csrf_token %}
+    <button class="btn btn-primary">Labni ishga tushirish</button>
+  </form>
+</div>
+{% endif %}

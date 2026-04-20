@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 380" font-family="system-ui,sans-serif">
+  <rect width="780" height="380" fill="#0f172a"/>
+  <text x="390" y="28" text-anchor="middle" fill="#f1f5f9" font-size="18" font-weight="700">A05 — Security Misconfiguration: HTTP headers</text>
+
+  <g font-family="monospace" font-size="12">
+    <rect x="20" y="50" width="740" height="44" rx="6" fill="#1e293b" stroke="#334155"/>
+    <text x="35" y="78" fill="#93c5fd">Strict-Transport-Security:</text>
+    <text x="265" y="78" fill="#e2e8f0">max-age=31536000; includeSubDomains; preload</text>
+
+    <rect x="20" y="102" width="740" height="44" rx="6" fill="#1e293b" stroke="#334155"/>
+    <text x="35" y="130" fill="#93c5fd">Content-Security-Policy:</text>
+    <text x="240" y="130" fill="#e2e8f0">default-src 'self'; script-src 'self' 'nonce-...'; object-src 'none'</text>
+
+    <rect x="20" y="154" width="740" height="44" rx="6" fill="#1e293b" stroke="#334155"/>
+    <text x="35" y="182" fill="#93c5fd">X-Frame-Options:</text>
+    <text x="200" y="182" fill="#e2e8f0">DENY   /* or CSP frame-ancestors 'none' */</text>
+
+    <rect x="20" y="206" width="740" height="44" rx="6" fill="#1e293b" stroke="#334155"/>
+    <text x="35" y="234" fill="#93c5fd">X-Content-Type-Options:</text>
+    <text x="245" y="234" fill="#e2e8f0">nosniff</text>
+
+    <rect x="20" y="258" width="740" height="44" rx="6" fill="#1e293b" stroke="#334155"/>
+    <text x="35" y="286" fill="#93c5fd">Referrer-Policy:</text>
+    <text x="185" y="286" fill="#e2e8f0">strict-origin-when-cross-origin</text>
+
+    <rect x="20" y="310" width="740" height="44" rx="6" fill="#1e293b" stroke="#334155"/>
+    <text x="35" y="338" fill="#93c5fd">Permissions-Policy:</text>
+    <text x="215" y="338" fill="#e2e8f0">geolocation=(), camera=(), microphone=()</text>
+  </g>
+</svg>

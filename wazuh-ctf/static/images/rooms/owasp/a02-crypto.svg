@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 360" font-family="system-ui,sans-serif">
+  <rect width="780" height="360" fill="#0f172a"/>
+  <text x="390" y="28" text-anchor="middle" fill="#f1f5f9" font-size="18" font-weight="700">A02 — Cryptographic Failures: password storage</text>
+
+  <!-- BAD column -->
+  <rect x="30" y="60" width="340" height="280" rx="10" fill="#450a0a" stroke="#f87171"/>
+  <text x="200" y="85" text-anchor="middle" fill="#fecaca" font-size="14" font-weight="700">✗ Weak (broken)</text>
+  <g font-family="monospace" font-size="12" fill="#fecaca">
+    <text x="50" y="120">MD5("Password1")</text>
+    <text x="50" y="140" fill="#fca5a5">= 64014efc... (128-bit)</text>
+    <text x="50" y="170">SHA-1 — collision (2017)</text>
+    <text x="50" y="195">No salt → rainbow tables</text>
+    <text x="50" y="220">Single-round → GPU brute</text>
+    <text x="50" y="250" fill="#ffd4d4">10⁹ hashes/s on RTX 4090</text>
+    <text x="50" y="275" fill="#ffd4d4">8-char lower-alpha in 2 min</text>
+  </g>
+
+  <!-- GOOD column -->
+  <rect x="410" y="60" width="340" height="280" rx="10" fill="#064e3b" stroke="#34d399"/>
+  <text x="580" y="85" text-anchor="middle" fill="#d1fae5" font-size="14" font-weight="700">✓ Strong (2025)</text>
+  <g font-family="monospace" font-size="12" fill="#d1fae5">
+    <text x="430" y="120">Argon2id(pw, salt,</text>
+    <text x="430" y="138">  m=64MiB, t=3, p=1)</text>
+    <text x="430" y="170">bcrypt ≥ 12 rounds</text>
+    <text x="430" y="195">scrypt (N=2^17)</text>
+    <text x="430" y="220">PBKDF2-SHA256 ≥ 600k iter</text>
+    <text x="430" y="250" fill="#bbf7d0">Per-user 16-byte salt</text>
+    <text x="430" y="275" fill="#bbf7d0">Optional pepper (HSM/KMS)</text>
+    <text x="430" y="310" fill="#94a3b8">OWASP ASVS 2.4.x compliant</text>
+  </g>
+</svg>

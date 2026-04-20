@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}CS Workspace — Kiberxavfsizlik trening platformasi{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/main.css"/>
+  <script src="https://unpkg.com/htmx.org@1.9.12" defer></script>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="brand" href="/">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    </svg>
+    CS <span class="brand-accent">Workspace</span>
+  </a>
+  <div class="nav-links">
+    {% if user.is_authenticated %}
+      <a href="{% url 'room_list' %}">Xonalar</a>
+      <span class="nav-user">{{ user.username }}</span>
+      <a href="{% url 'logout' %}" class="btn btn-ghost btn-sm">Chiqish</a>
+    {% else %}
+      <a href="{% url 'login' %}">Kirish</a>
+      <a href="{% url 'register' %}" class="btn btn-primary btn-sm">Qo'shilish</a>
+    {% endif %}
+  </div>
+</nav>
+
+{% if messages %}
+<div class="flash-container">
+  {% for msg in messages %}
+    <div class="flash {{ msg.tags }}">{{ msg }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="footer">
+  <span>CS Workspace — Amaliy kiberxavfsizlik trening platformasi</span>
+</footer>
+
+</body>
+</html>

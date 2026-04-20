@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" font-family="system-ui,sans-serif">
+  <defs><marker id="a10" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0,0 L10,5 L0,10z" fill="#94a3b8"/></marker></defs>
+  <rect width="800" height="360" fill="#0f172a"/>
+  <text x="400" y="28" text-anchor="middle" fill="#f1f5f9" font-size="18" font-weight="700">A10 — SSRF: cloud metadata exfiltration</text>
+
+  <!-- Attacker -->
+  <rect x="20" y="70" width="140" height="70" rx="8" fill="#7f1d1d" stroke="#f87171"/>
+  <text x="90" y="98" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Attacker</text>
+  <text x="90" y="118" text-anchor="middle" fill="#fecaca" font-size="11">external</text>
+
+  <!-- App -->
+  <rect x="200" y="70" width="180" height="70" rx="8" fill="#334155" stroke="#64748b"/>
+  <text x="290" y="98" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Web app</text>
+  <text x="290" y="118" text-anchor="middle" fill="#cbd5e1" font-size="11">fetch(user-supplied URL)</text>
+
+  <!-- Metadata -->
+  <rect x="420" y="70" width="200" height="70" rx="8" fill="#7c2d12" stroke="#fb923c"/>
+  <text x="520" y="98" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">IMDSv1</text>
+  <text x="520" y="118" text-anchor="middle" fill="#fed7aa" font-size="11">169.254.169.254 (link-local)</text>
+
+  <!-- Credentials -->
+  <rect x="650" y="70" width="130" height="70" rx="8" fill="#581c87" stroke="#c084fc"/>
+  <text x="715" y="98" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">IAM role</text>
+  <text x="715" y="118" text-anchor="middle" fill="#e9d5ff" font-size="11">AKIA... keys</text>
+
+  <!-- Payload -->
+  <rect x="20" y="170" width="760" height="60" rx="6" fill="#1e293b" stroke="#334155"/>
+  <text x="35" y="195" fill="#fde68a" font-size="12" font-family="monospace">POST /fetch {"url":"http://169.254.169.254/latest/meta-data/iam/security-credentials/ec2role"}</text>
+  <text x="35" y="218" fill="#94a3b8" font-size="11">↳ server-side GET returns {"AccessKeyId":"AKIA...", "SecretAccessKey":"...", "Token":"..."}</text>
+
+  <!-- Defences -->
+  <rect x="20" y="250" width="760" height="100" rx="6" fill="#064e3b" stroke="#34d399"/>
+  <text x="35" y="275" fill="#d1fae5" font-size="13" font-weight="700">Fixes</text>
+  <g font-size="11" fill="#bbf7d0" font-family="monospace">
+    <text x="35" y="300">• IMDSv2 (PUT token required, TTL hop-limit=1)   • Egress allowlist (no RFC-1918/link-local)</text>
+    <text x="35" y="320">• Parse + resolve URL server-side, reject private/loopback ranges after DNS resolution (TOCTOU-safe)</text>
+    <text x="35" y="340">• Separate egress proxy (Squid) with URL whitelist   • Response filtering / response-size limit</text>
+  </g>
+
+  <path d="M160 105 L198 105" stroke="#94a3b8" stroke-width="2" marker-end="url(#a10)"/>
+  <path d="M380 105 L418 105" stroke="#94a3b8" stroke-width="2" marker-end="url(#a10)"/>
+  <path d="M620 105 L648 105" stroke="#94a3b8" stroke-width="2" marker-end="url(#a10)"/>
+</svg>

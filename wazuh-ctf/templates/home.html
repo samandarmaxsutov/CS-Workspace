@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}CS Workspace — Amalda xavfsizlikni o'rganing{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">Amaliy Xavfsizlik Trening</div>
+    <h1>Xavfsizlikni <span class="text-accent">amalda</span> o'rganing</h1>
+    <p class="hero-sub">
+      Soniyalar ichida o'z izolyatsiyalangan SIEM labingizni ishga tushiring.
+      Haqiqiy ogohlantirishlarni tekshiring, tahdidlarni aniqlang va
+      amaliy mashqlarni bajaring — shaxsiy trening muhitingizda.
+    </p>
+    <div class="hero-actions">
+      {% if user.is_authenticated %}
+        <a href="{% url 'room_list' %}" class="btn btn-primary btn-lg">Xonalarni ko'rish</a>
+      {% else %}
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Boshlash</a>
+        <a href="{% url 'login' %}" class="btn btn-ghost btn-lg">Kirish</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="terminal">
+      <div class="terminal-bar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="terminal-title">wazuh-dashboard</span>
+      </div>
+      <pre class="terminal-body"><span class="t-green">✓</span> Wazuh Manager    <span class="t-green">RUNNING</span>
+<span class="t-green">✓</span> Wazuh Indexer    <span class="t-green">RUNNING</span>
+<span class="t-green">✓</span> Wazuh Dashboard  <span class="t-green">RUNNING</span>
+<span class="t-green">✓</span> Ubuntu Agent     <span class="t-green">ACTIVE</span>
+
+<span class="t-yellow">!</span> Ogohlantirish: SSH Brute Force Aniqlandi
+  Rule 5712 | Level 10 | T1110
+  src: 192.168.1.100 → ubuntu-agent
+
+<span class="t-yellow">!</span> Ogohlantirish: FIM — /etc/passwd o'zgartirildi
+  Rule 550 | Level 7 | T1565</pre>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="feature-card">
+    <div class="feature-icon">⚡</div>
+    <h3>Tezkor Lablar</h3>
+    <p>3 daqiqadan kam vaqtda o'z SIEM stekingiz. To'liq izolyatsiya — umumiy muhit yo'q.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">🎯</div>
+    <h3>Amaliy Mashqlar</h3>
+    <p>Jonli lab instansingizdagi haqiqiy aniqlashlarga asoslangan yo'naltirilgan savollar.</p>
+  </div>
+  <div class="feature-card">
+    <div class="feature-icon">🔍</div>
+    <h3>Haqiqiy Telemetriya</h3>
+    <p>Oldindan tayyorlangan hujum stsenariylari: brute force, FIM hodisalari, jarayon in'ektsiyasi va boshqalar.</p>
+  </div>
+</section>
+
+{% if rooms %}
+<section class="room-preview">
+  <h2>Mavjud Xonalar</h2>
+  <div class="room-grid">
+    {% for room in rooms %}
+    <div class="room-card">
+      <div class="room-card-top">
+        <div class="room-diff diff-{{ room.difficulty }}">{{ room.difficulty }}</div>
+        {% if room.has_lab %}
+          <span class="room-tag room-tag-lab">🖥 Lab</span>
+        {% else %}
+          <span class="room-tag room-tag-theory">📚 Nazariy</span>
+        {% endif %}
+      </div>
+      <h3>{{ room.title }}</h3>
+      <p>{{ room.description|truncatechars:100 }}</p>
+      <a href="{% url 'room_detail' room.slug %}" class="btn btn-primary btn-sm">
+        {% if user.is_authenticated %}Xonaga kirish{% else %}Ko'rish{% endif %}
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 320" font-family="system-ui,sans-serif">
+  <defs><marker id="a01" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M0,0 L10,5 L0,10z" fill="#94a3b8"/></marker></defs>
+  <rect width="780" height="320" fill="#0f172a"/>
+  <text x="390" y="28" text-anchor="middle" fill="#f1f5f9" font-size="18" font-weight="700">A01 — Broken Access Control (IDOR)</text>
+
+  <!-- Alice -->
+  <circle cx="80" cy="100" r="26" fill="#065f46" stroke="#34d399"/>
+  <text x="80" y="106" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Alice</text>
+  <text x="80" y="145" text-anchor="middle" fill="#d1fae5" font-size="11">user_id=42</text>
+
+  <!-- Attacker -->
+  <circle cx="80" cy="230" r="26" fill="#7f1d1d" stroke="#f87171"/>
+  <text x="80" y="236" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Attacker</text>
+  <text x="80" y="275" text-anchor="middle" fill="#fecaca" font-size="11">user_id=1337</text>
+
+  <!-- Legitimate request -->
+  <rect x="180" y="70" width="420" height="64" rx="8" fill="#0c4a6e" stroke="#38bdf8"/>
+  <text x="200" y="94" fill="#bae6fd" font-size="12" font-family="monospace">GET /api/invoices/42</text>
+  <text x="200" y="114" fill="#bae6fd" font-size="12" font-family="monospace">Cookie: sid=alice</text>
+  <text x="200" y="130" fill="#94a3b8" font-size="11">→ 200 OK  (her own invoice)</text>
+
+  <!-- Malicious request -->
+  <rect x="180" y="200" width="420" height="64" rx="8" fill="#7f1d1d" stroke="#f87171"/>
+  <text x="200" y="224" fill="#fecaca" font-size="12" font-family="monospace">GET /api/invoices/43</text>
+  <text x="200" y="244" fill="#fecaca" font-size="12" font-family="monospace">Cookie: sid=alice</text>
+  <text x="200" y="260" fill="#fef2f2" font-size="11">→ 200 OK  ← missing owner check!</text>
+
+  <!-- Server -->
+  <rect x="640" y="110" width="120" height="110" rx="8" fill="#334155" stroke="#64748b"/>
+  <text x="700" y="138" text-anchor="middle" fill="#fff" font-size="13" font-weight="600">Backend</text>
+  <text x="700" y="160" text-anchor="middle" fill="#cbd5e1" font-size="11">no authz</text>
+  <text x="700" y="178" text-anchor="middle" fill="#cbd5e1" font-size="11">check on</text>
+  <text x="700" y="196" text-anchor="middle" fill="#cbd5e1" font-size="11">/invoices/:id</text>
+
+  <path d="M106 100 L600 100" stroke="#38bdf8" stroke-width="2" marker-end="url(#a01)"/>
+  <path d="M106 230 L600 230" stroke="#f87171" stroke-width="2" marker-end="url(#a01)"/>
+  <path d="M600 100 L638 140" stroke="#94a3b8" stroke-width="2" marker-end="url(#a01)"/>
+  <path d="M600 230 L638 190" stroke="#94a3b8" stroke-width="2" marker-end="url(#a01)"/>
+
+  <text x="390" y="300" text-anchor="middle" fill="#94a3b8" font-size="11">Fix: verify (session.user_id == resource.owner_id) server-side OR use capability tokens</text>
+</svg>

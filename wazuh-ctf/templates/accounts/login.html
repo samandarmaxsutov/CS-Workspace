@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Kirish — CS Workspace{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+      </svg>
+      <h1>Xush kelibsiz</h1>
+      <p>Lablaringizga kirish uchun tizimga kiring</p>
+    </div>
+
+    <form method="post" class="auth-form">
+      {% csrf_token %}
+      {% for field in form %}
+        <div class="field-group">
+          <label>{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <span class="field-error">{{ field.errors.0 }}</span>
+          {% endif %}
+        </div>
+      {% endfor %}
+      {% if form.non_field_errors %}
+        <div class="flash error">{{ form.non_field_errors.0 }}</div>
+      {% endif %}
+      <button type="submit" class="btn btn-primary btn-full">Kirish</button>
+    </form>
+
+    <p class="auth-footer">
+      Hisobingiz yo'qmi? <a href="{% url 'register' %}">Bepul ro'yxatdan o'ting</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" font-family="system-ui,sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#64748b"/>
+    </marker>
+    <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/><stop offset="1" stop-color="#1e40af"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="360" fill="#0f172a"/>
+  <text x="400" y="30" text-anchor="middle" fill="#f1f5f9" font-size="18" font-weight="700">Wazuh SIEM Log Pipeline</text>
+
+  <!-- Endpoints -->
+  <rect x="30" y="80" width="140" height="70" rx="8" fill="url(#g1)" stroke="#60a5fa"/>
+  <text x="100" y="108" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">Endpoints</text>
+  <text x="100" y="128" text-anchor="middle" fill="#cbd5e1" font-size="11">Linux • Windows • macOS</text>
+
+  <!-- Agent -->
+  <rect x="210" y="80" width="140" height="70" rx="8" fill="#065f46" stroke="#34d399"/>
+  <text x="280" y="108" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">Wazuh Agent</text>
+  <text x="280" y="128" text-anchor="middle" fill="#d1fae5" font-size="11">logcollector • syscheck</text>
+
+  <!-- Manager -->
+  <rect x="390" y="80" width="140" height="70" rx="8" fill="#7c2d12" stroke="#fb923c"/>
+  <text x="460" y="108" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">Wazuh Manager</text>
+  <text x="460" y="128" text-anchor="middle" fill="#fed7aa" font-size="11">analysisd → rules</text>
+
+  <!-- Indexer -->
+  <rect x="570" y="80" width="140" height="70" rx="8" fill="#581c87" stroke="#c084fc"/>
+  <text x="640" y="108" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">Indexer</text>
+  <text x="640" y="128" text-anchor="middle" fill="#e9d5ff" font-size="11">OpenSearch 2.x</text>
+
+  <!-- Dashboard below indexer -->
+  <rect x="570" y="200" width="140" height="70" rx="8" fill="#0c4a6e" stroke="#38bdf8"/>
+  <text x="640" y="228" text-anchor="middle" fill="#fff" font-size="14" font-weight="600">Dashboard</text>
+  <text x="640" y="248" text-anchor="middle" fill="#bae6fd" font-size="11">Analyst UI / alerts</text>
+
+  <!-- Flow arrows -->
+  <path d="M170 115 L208 115" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M350 115 L388 115" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M530 115 L568 115" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+  <path d="M640 150 L640 198" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Labels -->
+  <text x="189" y="105" fill="#94a3b8" font-size="10" text-anchor="middle">logs</text>
+  <text x="369" y="105" fill="#94a3b8" font-size="10" text-anchor="middle">TCP 1514</text>
+  <text x="549" y="105" fill="#94a3b8" font-size="10" text-anchor="middle">filebeat → 9200</text>
+
+  <!-- Stages -->
+  <g font-size="12" fill="#cbd5e1">
+    <text x="100" y="185" text-anchor="middle">1. Collect</text>
+    <text x="280" y="185" text-anchor="middle">2. Forward</text>
+    <text x="460" y="185" text-anchor="middle">3. Parse &amp; Rule-match</text>
+    <text x="640" y="290" text-anchor="middle">5. Visualise</text>
+  </g>
+
+  <!-- Rule example -->
+  <rect x="30" y="230" width="510" height="100" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="40" y="250" fill="#93c5fd" font-size="11" font-family="monospace">&lt;rule id="5712" level="10" frequency="8" timeframe="120"&gt;</text>
+  <text x="40" y="268" fill="#e2e8f0" font-size="11" font-family="monospace">  &lt;if_matched_sid&gt;5710&lt;/if_matched_sid&gt;</text>
+  <text x="40" y="286" fill="#e2e8f0" font-size="11" font-family="monospace">  &lt;description&gt;SSHD brute-force attempt.&lt;/description&gt;</text>
+  <text x="40" y="304" fill="#fca5a5" font-size="11" font-family="monospace">  &lt;mitre&gt;&lt;id&gt;T1110&lt;/id&gt;&lt;/mitre&gt;</text>
+  <text x="40" y="322" fill="#93c5fd" font-size="11" font-family="monospace">&lt;/rule&gt;</text>
+</svg>
